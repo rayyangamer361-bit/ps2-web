@@ -1,14 +1,42 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PS2 Web - Play PS2 Games in Browser</title>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="theme-color" content="#000000"/>
+    <title>PS2 Web - Play!.js</title>
     <script src="coi-serviceworker.js"></script>
+    <script defer="defer" src="main.6ad517a0.js"></script>
+    <style>
+        body { background: #121212; color: #fff; font-family: sans-serif; margin: 20px; }
+        .global-row { display: flex; flex-wrap: wrap; gap: 30px; }
+        .global-column { flex: 1; min-width: 300px; }
+        #outputCanvas { background: #000; border: 2px solid #0070d1; display: block; margin-bottom: 15px; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 15px; }
+        th, td { border: 1px solid #333; padding: 6px 10px; text-align: left; }
+        a { color: #4da3ff; }
+    </style>
 </head>
 <body>
-    <canvas id="canvas" width="640" height="480" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
-    <div id="root"></div>
-    <script src="main.6ad517a0.js"></script>
+    <div class="global-row">
+        <div class="global-column">
+            <div><canvas id="outputCanvas" width="640" height="480" tabindex="-1"></canvas></div>
+            <div id="root"></div>
+        </div>
+        <div class="global-column">
+            <h1>PS2 Web Emulator</h1>
+            <p>Supported file types: ISO, CSO, CHD, ISZ, BIN, ELF. No BIOS file required.</p>
+            <h3>Controls</h3>
+            <table>
+                <tr><th>PS2 Controller</th><th>Keyboard</th></tr>
+                <tr><td>D. Pad</td><td>Arrow Keys</td></tr>
+                <tr><td>Left Analog Stick</td><td>F, H, T, G</td></tr>
+                <tr><td>Right Analog Stick</td><td>J, L, I, K</td></tr>
+                <tr><td>Square / Cross / Triangle / Circle</td><td>A / Z / S / X</td></tr>
+                <tr><td>Start / Select</td><td>Enter / Backspace</td></tr>
+                <tr><td>L1 / L2 / L3 | R1 / R2 / R3</td><td>1 / 2 / 3 | 8 / 9 / 0</td></tr>
+            </table>
+        </div>
+    </div>
 </body>
 </html>
