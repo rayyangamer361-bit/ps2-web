@@ -20,36 +20,44 @@ dropZone.addEventListener('drop', (e) => {
 });
 
 async function handleGameFile(file) {
-    statusText.innerText = `Reading ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)...`;
+    statusText.innerText = `Loading ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)...`;
 
     try {
         const arrayBuffer = await file.arrayBuffer();
         const uint8Array = new Uint8Array(arrayBuffer);
         const fileName = "/" + file.name.replace(/\s+/g, '_');
 
-        statusText.innerText = "Booting PS2 Engine...";
+        statusText.innerText = "Starting PS2 Engine...";
         bootEmulator(fileName, uint8Array);
     } catch (err) {
-        statusText.innerText = "Error reading file: " + err.message;
+        statusText.innerText = "Error: " + err.message;
     }
 }
 
 function bootEmulator(fileName, fileData) {
     uiContainer.style.display = 'none';
     canvas.hidden = false;
-
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    canvas.width = 640;
+    canvas.height = 480;
 
     window.Module = {
         canvas: canvas,
         locateFile: function(path) {
             return path;
         },
-        preRun: [function() {
+        onRuntimeInitialized: function() {
+            console.log("[PS2]: Runtime Ready, mounting ISO...");
             FS.writeFile(fileName, fileData);
-        }],
-        arguments: [fileName],
+            
+            // Play!.js ka asli boot function call karna
+            if (typeof Module.boot === 'function') {
+                Module.boot(fileName);
+            } else if (typeof Module._boot === 'function') {
+                Module.ccall('boot', null, ['string'], [fileName]);
+            } else {
+                console.log("Available Module keys:", Object.keys(Module));
+            }
+        },
         print: (text) => console.log("[PS2]:", text),
         printErr: (text) => console.error("[PS2 Error]:", text)
     };
