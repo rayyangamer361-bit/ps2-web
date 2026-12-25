@@ -1,68 +1,30 @@
-const selectBtn = document.getElementById('select-btn');
-const romInput = document.getElementById('rom-input');
-const dropZone = document.getElementById('drop-zone');
-const statusText = document.getElementById('status-text');
-const uiContainer = document.getElementById('ui-container');
-const canvas = document.getElementById('canvas');
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PS2 Web - Play PS2 Games in Browser</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="coi-serviceworker.js"></script>
+</head>
+<body>
+    <div id="ui-container">
+        <h1>PS2 WEB EMULATOR</h1>
+        <p>Apni PS2 Game File (.iso / .bin / .cso) yahan drop karein</p>
+        
+        <div id="drop-zone">
+            <input type="file" id="rom-input" accept=".iso,.bin,.cso,.chd" hidden>
+            <button id="select-btn">Select PS2 ISO File</button>
+            <p id="status-text">Ready to boot...</p>
+        </div>
 
-selectBtn.addEventListener('click', () => romInput.click());
+        <div class="controls-info">
+            <span>Controls: Keyboard (WASD / Arrows + Z,X,A,S) ya USB/Bluetooth Gamepad</span>
+        </div>
+    </div>
 
-romInput.addEventListener('change', (e) => {
-    if (e.target.files.length > 0) handleGameFile(e.target.files[0]);
-});
+    <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1" hidden></canvas>
 
-dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
-dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-dropZone.addEventListener('drop', (e) => {
-    e.preventDefault();
-    dropZone.classList.remove('dragover');
-    if (e.dataTransfer.files.length > 0) handleGameFile(e.dataTransfer.files[0]);
-});
-
-async function handleGameFile(file) {
-    statusText.innerText = `Loading ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)...`;
-
-    try {
-        const arrayBuffer = await file.arrayBuffer();
-        const uint8Array = new Uint8Array(arrayBuffer);
-        const fileName = "/" + file.name.replace(/\s+/g, '_');
-
-        statusText.innerText = "Starting PS2 Engine...";
-        bootEmulator(fileName, uint8Array);
-    } catch (err) {
-        statusText.innerText = "Error: " + err.message;
-    }
-}
-
-function bootEmulator(fileName, fileData) {
-    uiContainer.style.display = 'none';
-    canvas.hidden = false;
-    canvas.width = 640;
-    canvas.height = 480;
-
-    window.Module = {
-        canvas: canvas,
-        locateFile: function(path) {
-            return path;
-        },
-        onRuntimeInitialized: function() {
-            console.log("[PS2]: Runtime Ready, mounting ISO...");
-            FS.writeFile(fileName, fileData);
-            
-            // Play!.js ka asli boot function call karna
-            if (typeof Module.boot === 'function') {
-                Module.boot(fileName);
-            } else if (typeof Module._boot === 'function') {
-                Module.ccall('boot', null, ['string'], [fileName]);
-            } else {
-                console.log("Available Module keys:", Object.keys(Module));
-            }
-        },
-        print: (text) => console.log("[PS2]:", text),
-        printErr: (text) => console.error("[PS2 Error]:", text)
-    };
-
-    const script = document.createElement('script');
-    script.src = 'Play.js';
-    document.body.appendChild(script);
-}
+    <script src="app.js"></script>
+</body>
+</html>
