@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PS2 Web - Play PS2 Games in Browser</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- GitHub Pages par SharedArrayBuffer enable karne ke liye zaroori -->
+    <script src="coi-serviceworker.js"></script>
+</head>
+<body>
+    <div id="ui-container">
+        <h1>PS2 WEB EMULATOR</h1>
+        <p>Apni PS2 Game File (.iso / .bin / .cso) yahan drop karein</p>
+        
+        <div id="drop-zone">
+            <input type="file" id="rom-input" accept=".iso,.bin,.cso,.chd" hidden>
+            <button id="select-btn">Select PS2 ISO File</button>
+            <p id="status-text">Ready to boot...</p>
+        </div>
+
+        <div class="controls-info">
+            <span>Controls: Keyboard (WASD / Arrows + Z,X,A,S) ya USB/Bluetooth Gamepad</span>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1" hidden></canvas>
+
+    <script src="app.js"></script>
+</body>
+</html>
