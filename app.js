@@ -27,7 +27,7 @@ async function handleGameFile(file) {
         const uint8Array = new Uint8Array(arrayBuffer);
         const fileName = "/" + file.name.replace(/\s+/g, '_');
 
-        statusText.innerText = "Starting PS2 Engine...";
+        statusText.innerText = "Booting PS2 Emotion Engine...";
         bootEmulator(fileName, uint8Array);
     } catch (err) {
         statusText.innerText = "Error: " + err.message;
@@ -46,17 +46,16 @@ function bootEmulator(fileName, fileData) {
             return path;
         },
         onRuntimeInitialized: function() {
-            console.log("[PS2]: Runtime Ready, mounting ISO...");
+            console.log("[PS2]: Runtime initialized, writing ISO...");
             FS.writeFile(fileName, fileData);
-            
-            // Play!.js ka asli boot function call karna
-            if (typeof Module.boot === 'function') {
-                Module.boot(fileName);
-            } else if (typeof Module._boot === 'function') {
-                Module.ccall('boot', null, ['string'], [fileName]);
+
+            // Official Play! C++ Emscripten binding function
+            if (fileName.toLowerCase().endsWith('.elf')) {
+                Module.bootElf(fileName);
             } else {
-                console.log("Available Module keys:", Object.keys(Module));
+                Module.bootDiscImage(fileName);
             }
+            console.log("[PS2]: Game booted!");
         },
         print: (text) => console.log("[PS2]:", text),
         printErr: (text) => console.error("[PS2 Error]:", text)
