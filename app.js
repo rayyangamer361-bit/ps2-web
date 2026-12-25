@@ -20,36 +20,41 @@ dropZone.addEventListener('drop', (e) => {
 });
 
 async function handleGameFile(file) {
-    statusText.innerText = `Loading ${file.name} (${(file.size / (1024**3)).toFixed(2)} GB)...`;
-    
-    try {
-        // 1. Badi ISO file ko OPFS storage mein stream karna taake RAM crash na ho
-        const root = await navigator.storage.getDirectory();
-        const fileHandle = await root.getFileHandle('current_game.iso', { create: true });
-        const writable = await fileHandle.createWritable();
-        await file.stream().pipeTo(writable);
+    statusText.innerText = `Reading ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)...`;
 
-        statusText.innerText = "Starting PS2 Emotion Engine...";
-        bootEmulator('current_game.iso');
+    try {
+        const arrayBuffer = await file.arrayBuffer();
+        const uint8Array = new Uint8Array(arrayBuffer);
+        const fileName = "/" + file.name.replace(/\s+/g, '_');
+
+        statusText.innerText = "Booting PS2 Engine...";
+        bootEmulator(fileName, uint8Array);
     } catch (err) {
-        statusText.innerText = "Error: " + err.message;
+        statusText.innerText = "Error reading file: " + err.message;
     }
 }
 
-function bootEmulator(isoPath) {
+function bootEmulator(fileName, fileData) {
     uiContainer.style.display = 'none';
     canvas.hidden = false;
 
-    // Emscripten Module Setup
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
     window.Module = {
         canvas: canvas,
-        arguments: [isoPath],
+        locateFile: function(path) {
+            return path;
+        },
+        preRun: [function() {
+            FS.writeFile(fileName, fileData);
+        }],
+        arguments: [fileName],
         print: (text) => console.log("[PS2]:", text),
         printErr: (text) => console.error("[PS2 Error]:", text)
     };
 
-    // Core WASM JS file load karna
     const script = document.createElement('script');
-    script.src = 'core/Play.js';
+    script.src = 'Play.js';
     document.body.appendChild(script);
 }
